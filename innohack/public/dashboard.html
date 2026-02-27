@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - VoiceNav</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f7fa;
+            color: #2d3748;
+        }
+        .navbar {
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 16px 0;
+        }
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .user-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        .btn-logout {
+            padding: 8px 20px;
+            background: #667eea;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-logout:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 40px;
+        }
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+        .welcome-section h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        .welcome-section p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .action-btn {
+            padding: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        .action-icon {
+            font-size: 32px;
+        }
+        .history-item {
+            padding: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-dest {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+        .history-time {
+            font-size: 14px;
+            color: #718096;
+        }
+        .history-distance {
+            font-weight: 700;
+            color: #667eea;
+        }
+        .btn-navigate {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        .btn-navigate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .content-grid { grid-template-columns: 1fr; }
+            .quick-actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo">🧭 VoiceNav</div>
+            <div class="user-section">
+                <span class="user-name" id="userName">User</span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-section">
+            <h1>Welcome back, <span id="welcomeName">User</span>!</h1>
+            <p>Ready to navigate? Start your journey with voice commands.</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🚶</div>
+                <div class="stat-label">Total Trips</div>
+                <div class="stat-value" id="totalTrips">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📍</div>
+                <div class="stat-label">Distance Traveled</div>
+                <div class="stat-value"><span id="totalDistance">0</span> km</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-label">Favorite Place</div>
+                <div class="stat-value" id="favDestination" style="font-size: 20px;">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-label">Days Active</div>
+                <div class="stat-value" id="memberDays">0</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <div class="card-header">🗺️ Quick Navigation</div>
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="quickNavigate('school')">
+                        <span class="action-icon">🏫</span>
+                        <span>School</span>
+                    </button>
+                    <button class="action-btn" onclick="quickNavigate('hospital')">
+                        <span class="action-icon">🏥</span>
+                        <span>Hospital</span>
+                    </button>
+                    <button class="action-btn" onclick="quickNavigate('mall')">
+                        <span class="action-icon">🛍️</span>
+                        <span>Mall</span>
+                    </button>
+                </div>
+                <button class="btn-navigate" onclick="goToNavigation()">
+                    🎤 Start Voice Navigation
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">📍 Recent Destinations</div>
+                <div id="historyList">
+                    <p style="text-align: center; color: #718096; padding: 20px;">No trips yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('welcomeName').textContent = currentUser.name;
+            loadUserStats();
+            loadHistory();
+        }
+
+        function loadUserStats() {
+            const history = JSON.parse(localStorage.getItem('navigationHistory') || '[]');
+            const userHistory = history.filter(h => h.userId === currentUser.email);
+            
+            document.getElementById('totalTrips').textContent = userHistory.length;
+            
+            const totalDist = userHistory.reduce((sum, h) => sum + (h.distance || 0), 0);
+            document.getElementById('totalDistance').textContent = totalDist.toFixed(1);
+            
+            const destinations = {};
+            userHistory.forEach(h => {
+                destinations[h.destination] = (destinations[h.destination] || 0) + 1;
+            });
+            const fav = Object.keys(destinations).sort((a, b) => destinations[b] - destinations[a])[0];
+            document.getElementById('favDestination').textContent = fav || '-';
+            
+            const joinDate = new Date(currentUser.joinDate);
+            const days = Math.floor((new Date() - joinDate) / (1000 * 60 * 60 * 24));
+            document.getElementById('memberDays').textContent = days;
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('navigationHistory') || '[]');
+            const userHistory = history.filter(h => h.userId === currentUser.email).slice(-5).reverse();
+            
+            const historyList = document.getElementById('historyList');
+            if (userHistory.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #718096; padding: 20px;">No trips yet</p>';
+                return;
+            }
+            
+            historyList.innerHTML = userHistory.map(h => `
+                <div class="history-item">
+                    <div>
+                        <div class="history-dest">📍 ${h.destination}</div>
+                        <div class="history-time">${new Date(h.timestamp).toLocaleString()}</div>
+                    </div>
+                    <div class="history-distance">${h.distance} km</div>
+                </div>
+            `).join('');
+        }
+
+        function quickNavigate(destination) {
+            localStorage.setItem('quickDestination', destination);
+            window.location.href = 'navigation.html';
+        }
+
+        function goToNavigation() {
+            window.location.href = 'navigation.html';
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

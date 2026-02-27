@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceNav - Voice Navigation</title>
+    <link rel="stylesheet" href="styles-pro.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+    <style>
+        .leaflet-control-rotate {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            padding: 8px;
+        }
+        .leaflet-control-rotate button {
+            background: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 2px;
+        }
+        .leaflet-control-rotate button:hover {
+            background: #f0f0f0;
+        }
+        .compass {
+            position: absolute;
+            top: 80px;
+            right: 10px;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s;
+        }
+        .compass-inner {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 2px solid #1e3c72;
+            position: relative;
+        }
+        .compass-n {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 18px;
+        }
+        .compass-s {
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 14px;
+        }
+        .compass-e {
+            position: absolute;
+            right: -5px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 14px;
+        }
+        .compass-w {
+            position: absolute;
+            left: -5px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: #1e3c72;
+            font-size: 14px;
+        }
+        .compass-needle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-bottom: 30px solid #e74c3c;
+            transform: translate(-50%, -70%);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo">
+                <i class="fi fi-rr-navigation"></i>
+                VoiceNav
+            </div>
+            <div class="nav-right">
+                <button id="voiceBtn" class="btn-voice">
+                    <i class="fi fi-rr-microphone"></i> Voice
+                </button>
+                <button id="sosBtn" class="btn-sos">
+                    <i class="fi fi-rr-siren-on"></i> SOS
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="search-bar">
+            <input type="text" id="destination" placeholder="Search destination or say 'Navigate to...'">
+            <button id="searchBtn" class="btn-search">Search</button>
+        </div>
+
+        <div class="main-layout">
+            <div class="sidebar">
+                <div class="card voice-card">
+                    <div class="card-title">
+                        <i class="fi fi-rr-microphone"></i> Voice Commands
+                    </div>
+                    <div class="voice-list">
+                        <div class="voice-item">"Navigate to [place]"</div>
+                        <div class="voice-item">"Help me" - Emergency</div>
+                        <div class="voice-item">"Where am I?"</div>
+                        <div class="voice-item">Double tap - Emergency</div>
+                    </div>
+                    <button id="bigVoiceBtn" class="btn-big-voice">
+                        <i class="fi fi-sr-microphone"></i> TAP TO SPEAK
+                    </button>
+                </div>
+
+                <div id="instructionCard" class="card instruction-card hidden">
+                    <div class="instruction-icon">
+                        <i class="fi fi-rr-arrow-right"></i>
+                    </div>
+                    <div id="currentInstruction" class="instruction-text">Starting...</div>
+                </div>
+
+                <div id="summaryCard" class="card summary-card">
+                    <div id="routeStats">No route calculated yet</div>
+                </div>
+
+                <div id="directionsCard" class="card directions-card hidden">
+                    <div class="card-title">Directions</div>
+                    <div id="directionsList" class="directions-list"></div>
+                </div>
+
+                <div id="status" class="status-bar">Ready</div>
+                <div id="voiceStatus" class="status-bar" style="margin-top: 8px;">Voice ready</div>
+            </div>
+
+            <div class="map-container">
+                <div class="compass" id="compass">
+                    <div class="compass-inner">
+                        <div class="compass-needle"></div>
+                        <div class="compass-n">N</div>
+                        <div class="compass-s">S</div>
+                        <div class="compass-e">E</div>
+                        <div class="compass-w">W</div>
+                    </div>
+                </div>
+                <div id="map"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                new VoiceNavigationApp();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
